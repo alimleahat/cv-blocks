@@ -5,3 +5,5 @@ dist.noindex/
 
 # personal CV data never goes in the repo
 *backup*.json
+*.pdf
+private/
