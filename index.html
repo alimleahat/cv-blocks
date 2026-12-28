@@ -184,7 +184,8 @@ body.drag-from-cv .remove-zone.show{opacity:1}
 
 /* ---------- CV templates ----------
    One set of markup, four looks. #page (and the drag copy) carries "cv tpl-<id>".
-   Shared structure first, then each template's typography. */
+   Shared structure first, then each template's typography.
+   Never use small-caps or wide letter-spacing here: PDF readers (and job-application systems) then lose or split the words. */
 @font-face{font-family:"CMU Serif";font-style:normal;font-weight:400;src:url("fonts/cmu-serif-500-roman.woff2") format("woff2")}
 @font-face{font-family:"CMU Serif";font-style:italic;font-weight:400;src:url("fonts/cmu-serif-500-italic.woff2") format("woff2")}
 @font-face{font-family:"CMU Serif";font-style:normal;font-weight:700;src:url("fonts/cmu-serif-700-roman.woff2") format("woff2")}
@@ -245,13 +246,13 @@ body.drag-from-cv .remove-zone.show{opacity:1}
 #page.tpl-classic{padding:28pt 36pt 26pt}
 .tpl-classic.cv{font-family:"CMU Serif","Latin Modern Roman","Computer Modern",Georgia,serif;color:#000;font-size:calc(10pt*var(--fs));line-height:1.2;font-kerning:normal}
 .tpl-classic .cv-header{text-align:center;padding-bottom:calc(2pt*var(--sp))}
-.tpl-classic .cv-name{font-size:calc(24.5pt*var(--fs));font-weight:bold;font-variant:small-caps;line-height:1.1;letter-spacing:.2pt}
+.tpl-classic .cv-name{font-size:calc(21pt*var(--fs));font-weight:bold;text-transform:uppercase;line-height:1.28;letter-spacing:.2pt}
 .tpl-classic .cv-loc{font-size:calc(10pt*var(--fs));margin-top:calc(3pt*var(--sp))}
 .tpl-classic .cv-contacts{font-size:calc(10pt*var(--fs));margin-top:calc(2pt*var(--sp))}
 .tpl-classic .cv-contacts a{text-decoration:underline;text-decoration-thickness:.4pt;text-underline-offset:1.5pt}
 .tpl-classic .sep{margin:0 3.5pt}.tpl-classic .sep::before{content:"|"}
 .tpl-classic .cv-sec{margin-top:calc(7pt*var(--sp))}
-.tpl-classic .sec-h{font-size:calc(12pt*var(--fs));font-variant:small-caps;font-weight:normal;letter-spacing:.3pt;line-height:1.2;padding-bottom:1.5pt;border-bottom:.6pt solid #000;margin-bottom:calc(5pt*var(--sp))}
+.tpl-classic .sec-h{font-size:calc(10.5pt*var(--fs));text-transform:uppercase;font-weight:normal;letter-spacing:.3pt;line-height:1.37;padding-bottom:1.5pt;border-bottom:.6pt solid #000;margin-bottom:calc(5pt*var(--sp))}
 .tpl-classic .sec-body{padding:0 6pt 0 11pt}
 .tpl-classic .kind-entries .sec-body>.cv-item+.cv-item,.tpl-classic .kind-text .sec-body>.cv-item+.cv-item{margin-top:calc(5pt*var(--sp))}
 .tpl-classic .e-row{gap:10pt}
@@ -318,12 +319,12 @@ body.drag-from-cv .remove-zone.show{opacity:1}
 #page.tpl-executive{padding:32pt 44pt 26pt}
 .tpl-executive.cv{font-family:"Times New Roman",Times,"Liberation Serif",serif;color:#111;font-size:calc(10.5pt*var(--fs));line-height:1.22}
 .tpl-executive .cv-header{text-align:center;padding-bottom:calc(2pt*var(--sp))}
-.tpl-executive .cv-name{font-size:calc(24pt*var(--fs));font-variant:small-caps;letter-spacing:2.5pt;line-height:1.1}
+.tpl-executive .cv-name{font-size:calc(21pt*var(--fs));text-transform:uppercase;letter-spacing:1pt;line-height:1.26}
 .tpl-executive .cv-loc{font-size:calc(10.5pt*var(--fs));font-style:italic;margin-top:calc(2pt*var(--sp))}
 .tpl-executive .cv-contacts{font-size:calc(10pt*var(--fs));margin-top:calc(2pt*var(--sp))}
 .tpl-executive .sep{margin:0 6pt}.tpl-executive .sep::before{content:"\00b7"}
 .tpl-executive .cv-sec{margin-top:calc(8pt*var(--sp))}
-.tpl-executive .sec-h{display:flex;align-items:center;gap:9pt;font-size:calc(11.5pt*var(--fs));font-variant:small-caps;font-weight:bold;letter-spacing:1.6pt;line-height:1.2;margin-bottom:calc(5pt*var(--sp))}
+.tpl-executive .sec-h{display:flex;align-items:center;gap:9pt;font-size:calc(10pt*var(--fs));text-transform:uppercase;font-weight:bold;letter-spacing:.5pt;line-height:1.38;margin-bottom:calc(5pt*var(--sp))}
 .tpl-executive .sec-h::before,.tpl-executive .sec-h::after{content:"";flex:1;border-top:.6pt solid #111}
 .tpl-executive .kind-entries .sec-body>.cv-item+.cv-item,.tpl-executive .kind-text .sec-body>.cv-item+.cv-item{margin-top:calc(6pt*var(--sp))}
 .tpl-executive .kind-entries .cv-item{display:grid;grid-template-columns:1fr auto;column-gap:10pt;align-items:baseline}
