@@ -460,6 +460,8 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
   #stage{position:static;overflow:visible;padding:0!important}
   #pageWrap{width:auto!important;height:auto!important;margin:0}
   #page{transform:none!important;box-shadow:none!important;border-radius:0;min-height:0!important;margin:0}
+  /* A full page can round up to a blank second sheet, so hold it to one (this only trims empty bottom margin). */
+  #page.one-page{height:296mm;overflow:hidden}
   #page .ui,#page .page-break,#page .empty-hint,#page .cv-sec.is-empty{display:none!important}
   #page .cv-item,#page .cv-header{background:none!important;box-shadow:none!important}
   .cv-item{break-inside:avoid}
@@ -770,6 +772,7 @@ function fit(){
   page.classList.remove('measuring');
   const total = inner.offsetHeight, pages = Math.max(1,Math.ceil((total-.5)/avail));
   page.style.minHeight = pages*PAGE_H+'px';
+  page.classList.toggle('one-page', pages===1);
   page.querySelector('.breaks').innerHTML = Array.from({length:pages-1},(_,i)=>`<div class="page-break" style="top:${(i+1)*PAGE_H}px"><span>Page ${i+2}</span></div>`).join('');
   const pill = $('#fitPill');
   const fitCls = pages>1?'warn':'ok', fitChanged = !pill.classList.contains(fitCls);
