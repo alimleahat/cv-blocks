@@ -1435,6 +1435,7 @@ How to fill it in:
 - Section "type": "entries" for jobs, education, projects, volunteering, awards and similar. "skills" for lists such as skills, languages or interests. "text" for a paragraph such as a profile.
 - "title" of an entry: its main line, such as the job title, school or project name. "subtitle": the line that goes with it, such as the company or degree.
 - "note": a grade or short remark shown next to the title. "tools": technologies listed for that entry. "details": an extra line such as relevant courses.
+- "link" of an entry: the web address behind its title or link icon, if you can read it. If you can't, leave it empty.
 - "bullets": one item per bullet point. If an entry has a paragraph instead, use the whole paragraph as one bullet.
 - "group": the label of a skills list, such as Languages. "items": the list itself, separated by commas.
 - If something fits none of these fields, put it in a "text" section so nothing is lost.`;
@@ -1567,6 +1568,7 @@ function showReview(){
       <label><input type="radio" name="dest" value="add"${imp.dest==='add'?' checked':''}><span><b>My current library</b><small>Adds the blocks to your library. Your CV page stays as it is until you add them to it.</small></span></label></fieldset>
     ${cv.skipped.length?`<p class="rv-warn">Blokk couldn’t use some of the answer: ${cv.skipped.slice(0,8).map(k=>esc(k.slice(0,60))).join(', ')}${cv.skipped.length>8?' and more':''}. Check your CV for anything missing.</p>`:''}
     <p class="sh-note">Compare this with your own CV. AI can miss or change things. Untick anything you don’t want.</p>
+    <p class="sh-note">Links behind icons or words may be missing. After importing, click a block to add them.</p>
     ${h?`<div class="rv-sec">Name and contact</div>${row('h',imp.dest==='new',`<b>${md(h.name||'No name found')}</b>${small([h.location])}${small(h.contacts.map(c=>c.t))}<small id="rvHeadNote"></small>`)}`:''}
     ${cv.sections.map((s,i)=>`<div class="rv-sec">${esc(s.title)}</div>${s.items.map((it,j)=>row(i+'.'+j,true,itemRow(it,s.kind))).join('')}`).join('')}
   </div><div class="sh-foot"><button class="btn" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" data-act="imp-add" id="impAdd"></button></div>`);

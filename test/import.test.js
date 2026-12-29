@@ -62,7 +62,7 @@ test('hostile: ids and prototype keys from the paste are ignored', () => {
   const cv = read('{"__proto__":{"polluted":"x"},"name":"J","sections":[{"id":"\\"><img>","title":"Work","type":"constructor","entries":[{"id":"x","title":"Dev","__proto__":{"a":"b"}}]}]}');
   assert.equal({}.polluted, undefined); assert.ok(!('id' in cv.sections[0]) && !('id' in cv.sections[0].items[0])); assert.equal(cv.sections[0].kind, 'entries');
 });
-test('the prompt carries the rules', () => { for (const p of [/exactly/, /Do not invent, improve/, /leave anything out/, /empty/, /only the JSON/]) assert.match(IMPORT_PROMPT, p); });
+test('the prompt carries the rules', () => { for (const p of [/exactly/, /Do not invent, improve/, /leave anything out/, /empty/, /link icon/, /only the JSON/]) assert.match(IMPORT_PROMPT, p); });
 
 // Restore from backup: a file may come from someone else, so anything that could break out of the page is refused.
 const from = html.indexOf('function validBackup');
