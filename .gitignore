@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist.noindex/
+dist-web/
 .DS_Store
 
 # personal CV data never goes in the repo

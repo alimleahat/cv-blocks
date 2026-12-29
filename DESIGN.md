@@ -149,7 +149,7 @@ White, 6px radius, hairline; focus is a blue ring. Checkboxes are 16px rounded s
 Version tabs: glass capsule above the page; active tab is a white pill.
 
 ### Dialog
-One solid sheet (`#sheet`, panel colour, 12px radius, soft shadow, dimmed backdrop) for the first-visit welcome and Import CV. Header, scrolling body, footer with the primary action on the right. Not glass.
+One solid sheet (`#sheet`, panel colour, 12px radius, soft shadow, dimmed backdrop) for the first-visit welcome, Import CV and the Safari export steps. Header, scrolling body, footer with the primary action on the right. Not glass.
 
 ### Fit status bar
 Translucent bar along the bottom of the canvas: green tick + "Fits on one page" with spacing/text percentages, or amber "!" + "Runs onto N pages". Never overlaps the page at rest.

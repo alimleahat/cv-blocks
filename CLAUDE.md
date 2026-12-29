@@ -10,7 +10,8 @@ Blokk (formerly CV Blocks): public, open-source drag-and-drop CV builder. Electr
 
 ## Commands
 - `npm start`: run in development. `npm run dist:mac`: build into `dist.noindex/` (the `.noindex` name stops Spotlight/Launchpad listing a second copy).
-- `index.html` also opens in a normal browser (export falls back to the print dialog).
+- `npm run build:web`: build the website into `dist-web/` (git-ignored) from the same `index.html`; `scripts/build-web.js` adds the web-only title, description and link preview tags. `.github/workflows/pages.yml` publishes it to https://alimleahat.github.io/cv-blocks/ on every push to main. The web version is the main product.
+- In a browser `window.cvApp` is missing: export uses the print window (Safari gets a short instruction first) and `.web-only` text shows. Never mention the desktop app in the web version. Below 860px wide a "Best on a computer" message replaces the app.
 
 ## Rules
 - **Privacy:** CV content is user data. It lives only in localStorage (key `cvblocks.v1`) inside the app data folder `CV Blocks` (kept from the old name, set in main.js) and in backups the user saves. Never ship anyone's real CV in the code; the starter content is the fictional "Jake Ryan" from Jake's Resume (MIT). Never add network calls: main.js cancels every non-local request and index.html has a strict Content-Security-Policy.
@@ -18,4 +19,4 @@ Blokk (formerly CV Blocks): public, open-source drag-and-drop CV builder. Electr
 - Templates: `TEMPLATES` in index.html (name, description, `padY` = top+bottom page padding in pt) plus a `.tpl-<id>` CSS block; all templates share one markup from `itemInner()`/`renderCV()`. Each version tab stores its own `template`; default `classic`.
 - Motion: transform/opacity only, 100-250ms ease-out, none on keyboard actions, `prefers-reduced-motion` fallback. Sounds: Web Audio, light and under 150ms, mute stored in `blokk.sound`. Visual system: DESIGN.md.
 - Import CV: Blokk never calls an AI. `IMPORT_PROMPT` is copied by the user, and `readAnswer()`/`cleanCV()` read what they paste back. Treat that text as untrusted: whitelist fields, our own ids, `safeLink()` for links, `esc()`/`md()` when shown. Changing the format means changing the prompt, the reader and `test/import.test.js` together.
-- `npm test` covers the import reader only. Check other UI changes in a browser or the running app; check each template still exports a one-page PDF.
+- `npm test` covers the import reader and the backup check (`validBackup()`, which refuses files with unsafe ids, kinds or colours). Check other UI changes in a browser or the running app; check each template still exports a one-page PDF.
