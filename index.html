@@ -569,6 +569,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
       <button class="pop-item" data-act="backup">Download backup (.json)</button>
       <button class="pop-item" data-act="restore">Restore from backup…</button>
       <div class="pop-empty web-only">Your CV is saved only in this browser, on this computer. Clearing browser data deletes it, and Safari can too if you don’t visit for a while. Download a backup to keep it safe.</div>
+<!--web:privacy-->
       <div class="pop-sep"></div>
       <button class="pop-item" data-act="blank">Start a blank CV</button>
       <button class="pop-item" data-act="reset">Reset to starter template</button>
@@ -1576,7 +1577,7 @@ function finishImport(){
     ui.collapsed[sec.id] = false;
     if (fresh) state.cv.push({sec:sec.id, items:ids});
   });
-  const n = picked.size; imp = null;
+  const n = picked.size; imp = null; /*web:count import-completed*/
   sheet.close(); closeEditor(true); renderAll(false); sfx.snap();
   toast(fresh ? 'Your CV is in. Click any block to edit it' : `${n} item${n>1?'s':''} added to your library`);
 }
@@ -1685,7 +1686,7 @@ const act = {
   restore: ()=>{ $('#restoreFile').click(); closePops(); },
   import: ()=>{ closePops(); imp = null; showImport(); },
   'sheet-close': ()=>sheet.close(),
-  print: ()=>window.print(),
+  print: ()=>{ /*web:count export-started*/ window.print(); },
   'imp-copy': async el=>{
     let ok = false;
     try{ await navigator.clipboard.writeText(IMPORT_PROMPT); ok = true; }
@@ -1791,7 +1792,7 @@ async function exportPDF(){
   }
   addEventListener('afterprint', restoreTitle, {once:true});
   toast('Choose “Save as PDF” in the print dialog');
-  setTimeout(()=>window.print(), 250);
+  setTimeout(()=>{ /*web:count export-started*/ window.print(); }, 250);
 }
 
 document.querySelector('#small').prepend(document.querySelector('.brand .logo').cloneNode(true));

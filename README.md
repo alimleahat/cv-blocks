@@ -30,8 +30,10 @@ Not sure which Mac you have? Apple menu → **About This Mac** → look at "Chip
 
 ## Your data stays on your computer
 
-- Your CV is saved only on your own computer, inside the app's data folder. Nothing is uploaded, ever.
-- The app is locked so it **cannot make network requests at all**: only its own local files can load, and no permissions (camera, location, etc.) are ever granted.
+- **Your CV content is never sent to us or uploaded.** In the web version it's saved only in your browser; in the desktop app, only in the app's data folder.
+- **Import CV** never contacts an AI. You copy a prompt into the AI you choose, so what you share there is between you and that AI.
+- **The web version counts anonymous usage** with [GoatCounter](https://www.goatcounter.com/help/privacy): page visits, exports started and imports completed. It never sends names, CV content, file names or tab names, and uses no cookies. As with any website, the servers see your IP address and browser type: GoatCounter turns them into totals such as country and browser and doesn't store the IP address, while GitHub, which hosts the site, logs IP addresses for security. If you block the counter, Blokk works the same.
+- **The desktop app sends nothing.** It has no counter and is locked so it cannot make network requests at all: only its own local files can load, and no permissions (camera, location, etc.) are ever granted.
 - Back up with **⋯ → Download backup**; restore on another computer with **⋯ → Restore from backup**.
 
 ## Using it
