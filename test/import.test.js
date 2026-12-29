@@ -71,11 +71,16 @@ const backup = f => { const s = { header: { name: 'Jake', contacts: [{ t: 'a', u
 test('backup: real ones are accepted, with or without tabs', () => { assert.ok(validBackup(backup())); assert.ok(validBackup(backup(s => { delete s.tabs; s.versions = {}; }))); });
 test('backup: unsafe or broken ones are refused', () => {
   const Q = '"><img src=x onerror=alert(1)>';
-  for (const f of [s => { s.sections[0].id = Q; }, s => { s.sections[0].color = Q; }, s => { s.sections[0].kind = Q; }, s => { s.items[Q] = { ...s.items.a1, id: Q }; }, s => { s.items.a1.id = 'other'; }, s => { s.items.a1.bullets = [null]; }, s => { s.tabs[0].id = Q; }, s => { delete s.header; }, s => { s.sections[0].id = 'constructor'; }]) assert.ok(!validBackup(backup(f)), f.toString());
+  for (const f of [s => { s.sections[0].id = Q; }, s => { s.sections[0].color = Q; }, s => { s.sections[0].kind = Q; }, s => { s.items[Q] = { ...s.items.a1, id: Q }; }, s => { s.items.a1.id = 'other'; }, s => { s.items.a1.bullets = [null]; }, s => { s.tabs[0].id = Q; }, s => { delete s.header; }, s => { s.tabs[0].cv = [null]; }, s => { s.sections[0].id = 'constructor'; }]) assert.ok(!validBackup(backup(f)), f.toString());
   for (const s of [null, [], 'x', {}]) assert.ok(!validBackup(s));
 });
 
 test('the desktop app contains no counter', () => {
   for (const f of ['index.html', 'main.js', 'preload.js']) assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), /goatcounter|sendBeacon|countUse/i, f);
   assert.match(html, /connect-src 'none'/);
+});
+
+test('an empty contact in the answer is skipped, not an error', () => {
+  const cv = read('{"name":"A B","contacts":[null,{"text":"a@b.co","link":null}],"sections":[{"title":"W","type":"entries","entries":[{"title":"x"}]}]}');
+  assert.deepEqual(cv.header.contacts, [{ t: 'a@b.co', u: 'mailto:a@b.co' }]);
 });

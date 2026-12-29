@@ -34,8 +34,9 @@ function createWindow() {
   win.once('ready-to-show', () => win.show());
 
   // Links open in the default browser, never inside the app window.
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) { e.preventDefault(); shell.openExternal(url); } });
+  const openLink = url => { if (/^(https?|mailto|tel):/i.test(url)) shell.openExternal(url); };
+  win.webContents.setWindowOpenHandler(({ url }) => { openLink(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { e.preventDefault(); openLink(url); });
   // Keep the page title (used for the PDF file name) from renaming the window.
   win.on('page-title-updated', e => e.preventDefault());
 }

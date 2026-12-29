@@ -454,6 +454,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
 .sh-foot .grow{flex:1}
 .sh-foot .btn,.sh-step .btn{height:30px}
 .sh-foot .btn:not(.primary),.sh-step .btn:not(.primary){background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 .5px 1px rgba(0,0,0,.06)}
+.sh-p{margin:0}
 .sh-list{margin:0;padding-left:20px}
 .sh-list li+li{margin-top:6px}
 .sh-step{margin-bottom:20px}
@@ -510,6 +511,9 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
 /* ---------- print = the PDF ---------- */
 /* Safari only: its PDFs split kerned words apart ("Te c h n i c a l") for software that reads CVs. */
 @supports (font:-apple-system-body){#page.cv{font-kerning:none}}
+
+/* A long link or word wraps instead of running off the page. */
+#page{overflow-wrap:anywhere}
 
 @media print{
   @page{size:A4;margin:0}
@@ -626,7 +630,7 @@ const SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function defaults(){
   const B = (...a)=>a.map(t=>({t,on:true}));
   const content = {
-    summary:{title:'Summary',kind:'text',hideHeading:true,onCV:false,items:[
+    summary:{title:'Summary',kind:'text',onCV:false,items:[
       {text:'Computer Science graduate with full-stack and research experience, looking for a software engineering role. Tailor this line to each application, or leave it off the page.'}
     ]},
     education:{title:'Education',kind:'entries',items:[
@@ -695,15 +699,19 @@ function defaults(){
 
 
 /* ================= state ================= */
-let state;
-try { state = JSON.parse(localStorage.getItem(STORE)); } catch(e) { state = null; }
-if (!state || !state.sections) state = defaults();
-state.versions ||= {}; state.settings ||= {autofit:true,sound:true,zoom:1};
+let state, stored = null, damaged = null; // stored: the saved text this tab last read or wrote
+try { stored = localStorage.getItem(STORE); state = JSON.parse(stored); } catch(e) { state = null; }
+if (!state || !state.sections){ damaged = stored; state = defaults(); }
+state.versions ||= {}; fixSettings();
 // One-time: the summary paragraph becomes an "About" section with a heading like the others.
 if (!state.migAbout){
   const sm = state.sections.find(s=>s.id==='summary');
   if (sm){ if (sm.title==='Profile') sm.title='About'; sm.hideHeading=false; }
   state.migAbout = true;
+}
+function fixSettings(){
+  const s = state.settings || {};
+  state.settings = {...s, autofit:s.autofit!==false, sound:s.sound!==false, zoom:Math.max(.5,Math.min(2,+s.zoom||1))};
 }
 const ui = {collapsed:{}, editing:null};
 const S = {scale:1};
@@ -735,7 +743,25 @@ let saveT;
 function save(){
   $('#saveState').textContent='Saving…';
   clearTimeout(saveT);
-  saveT=setTimeout(()=>{ try{ syncTab(); localStorage.setItem(STORE,JSON.stringify(state)); $('#saveState').textContent='Saved'; }catch(e){ $('#saveState').textContent='Not saved — use backup'; } },250);
+  saveT=setTimeout(saveNow,250);
+}
+function saveNow(){
+  clearTimeout(saveT); saveT = 0;
+  try{ syncTab(); const j = JSON.stringify(state); localStorage.setItem(STORE,j); stored = j; $('#saveState').textContent='Saved'; }catch(e){ $('#saveState').textContent='Not saved — use backup'; }
+}
+// Blokk open in two browser tabs: take on what the other tab saved, so an old copy here can never overwrite it.
+function syncFromStore(){
+  let j; try{ j = localStorage.getItem(STORE); }catch(e){}
+  if (!j || j===stored) return;
+  const before = state;
+  try{
+    state = JSON.parse(j); fixSettings(); migrateTabs();
+    if (drag) endDrag(true);
+    closeEditor(true); syncChrome(); renderAll(false);
+    stored = j; hist.past = []; hist.future = []; updateUndo();
+    toast('Updated from your other Blokk tab');
+  }catch(e){ state = before; renderAll(false); }
+  clearTimeout(saveT); saveT = 0; $('#saveState').textContent='Saved';
 }
 
 /* ================= sound ================= */
@@ -823,6 +849,7 @@ function renderCV(){
 
 /* ================= auto-fit ================= */
 function fit(){
+  if (!stage.clientWidth){ page.classList.remove('one-page'); return; } // hidden (narrow window): nothing can be measured, so never trim the PDF
   const avail = PAGE_H - TEMPLATES[tplId()].padY*PT;
   page.classList.add('measuring');
   const set = (fs,sp)=>{ page.style.setProperty('--fs',fs); page.style.setProperty('--sp',sp); };
@@ -941,7 +968,7 @@ function renderLibrary(){
 /* ================= version tabs =================
    The library (blocks) is shared. Each tab is a live layout: which blocks are
    on the page and in what order. state.cv always points at the active tab's layout. */
-function tplId(){ const t = state.tabs && activeTab()?.template; return TEMPLATES[t] ? t : 'classic'; }
+function tplId(){ const t = state.tabs && activeTab()?.template; return Object.hasOwn(TEMPLATES,t??'') ? t : 'classic'; }
 function applyTemplate(){ page.className = page.className.replace(/\btpl-\S+/g,'').trim() + ' tpl-' + tplId(); $('#tplName').textContent = TEMPLATES[tplId()].name; }
 function activeTab(){ return state.tabs.find(t=>t.id===state.activeTab) || state.tabs[0]; }
 function syncTab(){ const t = state.tabs && activeTab(); if (t) t.cv = state.cv; }
@@ -958,7 +985,11 @@ function migrateTabs(){
 // Drop sections and blocks that no longer exist in the library from every tab.
 function pruneTabs(){
   syncTab();
-  for (const t of state.tabs) t.cv = t.cv.filter(s=>secById(s.sec)).map(s=>({sec:s.sec, items:s.items.filter(id=>state.items[id])}));
+  const good = id=>Object.hasOwn(state.items,id) && secById(state.items[id].sec);
+  for (const t of state.tabs){
+    t.cv = t.cv.filter(s=>s && secById(s.sec) && Array.isArray(s.items)).map(s=>({sec:s.sec, items:s.items.filter(good)}));
+    for (const k in t.hidden||{}) if (!Array.isArray(t.hidden[k]?.b)) delete t.hidden[k];
+  }
   state.cv = activeTab().cv;
   ensureBulletIds();
 }
@@ -986,6 +1017,7 @@ function ensureBulletIds(){
   for (const it of Object.values(state.items)){
     for (const b of it.bullets||[]){
       if (!b.id) b.id = uid();
+      if (typeof b.t!=='string') b.t = String(b.t??'');
       if ('on' in b){
         if (b.on===false) for (const t of state.tabs){ t.hidden ||= {}; const h = t.hidden[it.id] ||= {b:[]}; if(!h.b.includes(b.id)) h.b.push(b.id); }
         delete b.on;
@@ -1005,7 +1037,7 @@ function renameTab(id){
   const inp = document.createElement('input'); inp.type='text'; inp.value=t.name;
   name.replaceWith(inp); inp.focus(); inp.select();
   let done = false;
-  const finish = ok=>{ if(done) return; done = true; if(ok && inp.value.trim()){ t.name = inp.value.trim(); save(); } renderTabs(); };
+  const finish = ok=>{ if(done) return; done = true; if(ok && inp.value.trim()){ t.name = name.textContent = inp.value.trim(); save(); } inp.replaceWith(name); };
   inp.addEventListener('keydown', e=>{ e.stopPropagation(); if(e.key==='Enter') finish(true); if(e.key==='Escape') finish(false); });
   inp.addEventListener('blur', ()=>finish(true));
   inp.addEventListener('click', e=>e.stopPropagation());
@@ -1467,7 +1499,7 @@ function cleanCV(d){
   const link = v=>{ const u = safeLink(v); if (!u && hasContent(v)) skipped.add('a link that was not a web address'); return u; };
   const list = v=>Array.isArray(v) ? v.map(plain).filter(Boolean).join(', ') : plain(v);
   if (!d || typeof d!=='object') return null;
-  const contacts = arr(d.contacts).map(c=>{
+  const contacts = arr(d.contacts).filter(c=>c!=null).map(c=>{
     if (typeof c!=='object') c = {text:c};
     extra(c,['text','link']);
     const u = link(c.link), t = plain(c.text)||u.replace(/^(https?:\/\/|mailto:|tel:)/i,'');
@@ -1552,7 +1584,7 @@ sheet.addEventListener('change', e=>{
 sheet.addEventListener('input', e=>{ if (e.target.id==='impRaw') imp.raw = e.target.value; });
 function finishImport(){
   const picked = new Set([...sheet.querySelectorAll('[data-pick]:checked')].map(c=>c.dataset.pick)), fresh = imp.dest==='new';
-  if (fresh && !isSample() && !confirm('Replace everything in Blokk with this imported CV? Your current blocks and version tabs will be cleared. You can undo this until you close or reload Blokk.')) return;
+  if (fresh && (!isSample() || state.tabs.length>1) && !confirm('Replace everything in Blokk with this imported CV? Your current blocks and version tabs will be cleared. You can undo this until you close or reload Blokk.')) return;
   pushHistory();
   if (fresh){
     const template = tplId();
@@ -1592,6 +1624,12 @@ function welcome(){
     <button class="btn primary" data-act="import">Import my CV</button><button class="btn" data-act="sheet-close">Start from the sample</button>
     <p class="wl-note web-only">No account needed. Your CV is saved only in this browser, and clearing browser data deletes it. To keep a copy, open the ⋯ menu and choose Download backup.</p></div>`, 'welcome');
 }
+// Saved data that can't be opened: say so, and keep a copy the user can download, instead of quietly showing the sample.
+function showDamaged(){
+  try{ localStorage.setItem(STORE+'.damaged', damaged); }catch(e){}
+  openSheet(sheetHead('Your saved CV couldn’t be opened') + `<div class="sh-body"><p class="sh-p">The saved data is damaged, so Blokk is showing the sample instead. If you have a backup, open the ⋯ menu and choose Restore from backup. You can also download the damaged data to keep it.</p></div>
+    <div class="sh-foot"><button class="btn" data-act="damaged-save">Download damaged data</button><span class="grow"></span><button class="btn primary" data-act="sheet-close">Continue</button></div>`);
+}
 sheet.addEventListener('close', ()=>{ try{ localStorage.setItem(WELCOMED,'1'); }catch(e){} });
 
 /* ================= click actions ================= */
@@ -1629,6 +1667,7 @@ const act = {
     const src = state.items[ui.editing.id], id = src.sec+'-'+uid();
     pushHistory();
     state.items[id] = JSON.parse(JSON.stringify({...src,id}));
+    for (const t of state.tabs) if (t.hidden?.[src.id]) t.hidden[id] = structuredClone(t.hidden[src.id]); // hidden bullets stay hidden in the copy
     const lo = state.libOrder[src.sec]; lo.splice(lo.indexOf(src.id)+1,0,id);
     renderAll(false); openEditor('item',id);
     libList.querySelector(`[data-libitem="${id}"]`)?.classList.add('flash');
@@ -1676,13 +1715,11 @@ const act = {
     state.tabs.splice(i,1);
     if (state.activeTab===id){ state.activeTab = state.tabs[Math.max(0,i-1)].id; }
     state.cv = activeTab().cv;
+    if (ui.editing) buildEditor();
     renderAll(true); sfx.remove();
   },
-  backup: ()=>{
-    const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'blokk-backup.json'; a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),1000); closePops();
-  },
+  backup: ()=>{ download(JSON.stringify(state,null,2), 'blokk-backup.json'); closePops(); },
+  'damaged-save': ()=>download(damaged, 'blokk-damaged-backup.json'),
   restore: ()=>{ $('#restoreFile').click(); closePops(); },
   import: ()=>{ closePops(); imp = null; showImport(); },
   'sheet-close': ()=>sheet.close(),
@@ -1716,6 +1753,10 @@ const act = {
     pushHistory(); state = defaults(); migrateTabs(); closeEditor(); closePops(); syncChrome(); renderAll(true); sfx.snap();
   }
 };
+function download(text, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
 function moveBullet(i,dir){
   const b = state.items[ui.editing.id].bullets, j = i+dir; if(j<0||j>=b.length) return;
   pushHistory(); [b[i],b[j]] = [b[j],b[i]]; buildEditor(); live(); sfx.tick();
@@ -1747,12 +1788,12 @@ function validBackup(s){
   return obj(s) && obj(s.header) && Array.isArray(s.header.contacts) && s.header.contacts.every(obj) && obj(s.libOrder)
     && Array.isArray(s.sections) && s.sections.every(x=>obj(x) && id(x.id) && ['entries','skills','text'].includes(x.kind) && (x.color==null || /^#[0-9a-f]{3,8}$/i.test(x.color)))
     && obj(s.items) && Object.entries(s.items).every(([k,it])=>id(k) && obj(it) && it.id===k && id(it.sec) && (it.bullets==null || Array.isArray(it.bullets) && it.bullets.every(obj)))
-    && (s.tabs==null || Array.isArray(s.tabs) && s.tabs.every(t=>obj(t) && id(t.id) && Array.isArray(t.cv)));
+    && (s.tabs==null || Array.isArray(s.tabs) && s.tabs.every(t=>obj(t) && id(t.id) && Array.isArray(t.cv) && t.cv.every(x=>obj(x) && Array.isArray(x.items))));
 }
 $('#restoreFile').addEventListener('change', async ev=>{
   const f = ev.target.files[0]; if(!f) return;
   const before = state;
-  try{ const s = JSON.parse(await f.text()); if(!validBackup(s)) throw 0; pushHistory(); state = s; state.settings ||= {autofit:true,sound:true,zoom:1}; migrateTabs(); closeEditor(); syncChrome(); renderAll(true); toast('Backup restored'); }
+  try{ const s = JSON.parse(await f.text()); if(!validBackup(s)) throw 0; pushHistory(); state = s; fixSettings(); migrateTabs(); closeEditor(); syncChrome(); renderAll(true); toast('Backup restored'); }
   catch(_){ if (state!==before){ state = before; hist.past.pop(); updateUndo(); renderAll(false); } toast('That file is not a Blokk backup'); }
   ev.target.value='';
 });
@@ -1773,11 +1814,14 @@ function syncChrome(){
 let toastT;
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
 const SAFARI = CSS.supports('font','-apple-system-body');
+const PAGE_TITLE = document.title;
+let printT;
 async function exportPDF(){
   closePops();
-  const name = (state.header.name||'CV').replace(/\*\*/g,'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-  const tabTitle = document.title; document.title = name; // browsers use the title as the PDF's file name
-  const restoreTitle = ()=>{ document.title = tabTitle; };
+  fit(); // measure again right before printing, so the page is never trimmed on an old measurement
+  const name = (state.header.name||'').replace(/\*\*/g,'').trim() || 'CV';
+  document.title = name; // browsers use the title as the PDF's file name
+  const restoreTitle = ()=>{ document.title = PAGE_TITLE; };
   if (window.cvApp){
     try{ const out = await window.cvApp.exportPDF(name); if(out){ toast('PDF saved'); sfx.exported(); } }
     catch(e){ toast('Could not save the PDF'); }
@@ -1792,7 +1836,7 @@ async function exportPDF(){
   }
   addEventListener('afterprint', restoreTitle, {once:true});
   toast('Choose “Save as PDF” in the print dialog');
-  setTimeout(()=>{ /*web:count export-started*/ window.print(); }, 250);
+  clearTimeout(printT); printT = setTimeout(()=>{ /*web:count export-started*/ window.print(); }, 250);
 }
 
 document.querySelector('#small').prepend(document.querySelector('.brand .logo').cloneNode(true));
@@ -1801,12 +1845,20 @@ if (!/Mac|iPhone|iPad/.test(navigator.platform)){ // show Windows keys
   $('#undoBtn').title = 'Undo (Ctrl+Z)'; $('#redoBtn').title = 'Redo (Ctrl+Y)';
 }
 if (window.cvApp) document.body.classList.add('is-app','plat-'+window.cvApp.platform);
-new ResizeObserver(()=>sizeWrap()).observe(stage);
-migrateTabs();
+let stageHidden = !stage.clientWidth;
+new ResizeObserver(()=>{ const was = stageHidden; stageHidden = !stage.clientWidth; was && !stageHidden ? fit() : sizeWrap(); }).observe(stage);
+addEventListener('beforeprint', fit);
+addEventListener('storage', e=>{ if (e.key===STORE) syncFromStore(); });
+addEventListener('focus', syncFromStore); addEventListener('pageshow', syncFromStore);
+addEventListener('pagehide', ()=>{ if (saveT) saveNow(); });
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) syncFromStore(); else if (saveT) saveNow(); });
+try{ migrateTabs(); }catch(e){ damaged = stored; state = defaults(); migrateTabs(); fixSettings(); }
 syncChrome(); updateUndo();
-renderAll(false);
+try{ renderAll(false); }
+catch(e){ damaged = stored; state = defaults(); migrateTabs(); fixSettings(); syncChrome(); renderAll(false); }
 document.fonts?.ready.then(()=>fit());
-welcome();
+document.fonts?.addEventListener('loadingdone', ()=>fit()); // a template's fonts can arrive after it was measured
+if (damaged) showDamaged(); else welcome();
 </script>
 </body>
 </html>

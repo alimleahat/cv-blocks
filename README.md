@@ -17,7 +17,7 @@
 - **Your CV content is never sent to us or uploaded.** In the web version it's saved only in your browser; in the desktop app, only in the app's data folder.
 - **Import CV** never contacts an AI. You copy a prompt into the AI you choose, so what you share there is between you and that AI.
 - **The web version counts anonymous usage** with [GoatCounter](https://www.goatcounter.com/help/privacy): page visits, exports started and imports completed. It never sends names, CV content, file names or tab names, and uses no cookies. As with any website, the servers see your IP address and browser type: GoatCounter turns them into totals such as country and browser and doesn't store the IP address, while GitHub, which hosts the site, logs IP addresses for security. If you block the counter, Blokk works the same.
-- **The desktop app sends nothing.** It has no counter and is locked so it cannot make network requests at all: only its own local files can load, and no permissions (camera, location, etc.) are ever granted.
+- **The desktop app sends nothing.** It has no counter, its pages can only load their own local files, and no permissions (camera, location, etc.) are ever granted. One exception on Windows: the built-in spell checker may download a dictionary file from Google. What you type is never sent.
 - **Keep a backup.** Clearing your browser data deletes a CV saved in the web version. Use **⋯ → Download backup** now and then, and **⋯ → Restore from backup** to bring it back or move to another computer.
 
 ## Using it
