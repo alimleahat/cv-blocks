@@ -13,7 +13,7 @@
   --bar:#f6f6f8; --side:#f2f2f4; --panel:#fbfbfc; --field:#fff;
   --canvas:#eceef1; --grid:#e0e3e7; --grid-major:#d6dae0;
   --accent:#007aff; --accent-fill:#0068d6; --accent-hover:#005bbf; --accent-soft:rgba(0,122,255,.12);
-  --ok:#28a745; --warn:#e8890c; --danger:#d93025;
+  --ok:#28a745; --warn:#e8890c; --danger:#d93025; --warn-text:#9a5a00;
   --side-w:280px; --ed-w:340px;
   /* liquid glass: only for layers that float over the canvas */
   --glass:rgba(255,255,255,.6);
@@ -129,6 +129,7 @@ body.plat-darwin .topbar{padding-left:86px}
 .lib-new{width:100%;height:32px;margin-top:6px;border:0;border-radius:7px;background:transparent;box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink-2);font-weight:500;cursor:pointer;transition:transform .16s var(--ease)}
 .lib-new:hover{background:rgba(0,0,0,.045);color:var(--ink)}
 .lib-new:active{transform:scale(.97)}
+.lib-import{margin:0 0 10px;background:#fff;color:var(--accent-fill);font-weight:600}
 .lib-tip{margin:14px 8px 0;font-size:11.5px;color:var(--muted);line-height:1.55}
 .lib-tip kbd{font-family:inherit;font-size:10.5px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 0 rgba(0,0,0,.08);border-radius:4px;padding:0 5px}
 .remove-zone{position:fixed;left:0;top:52px;width:var(--side-w);bottom:0;z-index:40;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .2s;background:rgba(242,242,244,.7);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 0 0 2px rgba(217,48,37,.4)}
@@ -439,6 +440,50 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
 .toast{position:fixed;left:calc(var(--side-w) + (100% - var(--side-w))/2);top:66px;transform:translate(-50%,-8px);background:rgba(255,255,255,.66);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);color:var(--ink);padding:8px 16px;border-radius:999px;font-weight:550;font-size:12.5px;box-shadow:var(--shadow-glass),0 10px 30px rgba(0,0,0,.12);opacity:0;transition:opacity .15s var(--ease),transform .15s var(--ease);z-index:2000;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0);transition:opacity .22s var(--ease),transform .22s var(--ease)}
 
+/* ---------- import dialog and first-visit welcome ---------- */
+#sheet{width:min(640px,calc(100vw - 32px));max-height:min(760px,calc(100vh - 48px));padding:0;border:0;border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 24px 64px rgba(20,30,50,.22);overflow:hidden;flex-direction:column;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+#sheet[open]{display:flex}
+@starting-style{#sheet[open]{opacity:0;transform:scale(.98)}}
+#sheet::backdrop{background:rgba(29,29,31,.28)}
+#sheet.welcome{width:min(420px,calc(100vw - 32px))}
+.sh-head{display:flex;align-items:center;gap:8px;padding:14px 12px 12px 20px;border-bottom:1px solid var(--hair-soft)}
+.sh-head h2{margin:0;font-size:15px;font-weight:650;letter-spacing:-.02em;flex:1}
+.sh-body{flex:1;min-height:0;overflow:auto;padding:16px 20px 20px;line-height:1.5}
+.sh-foot{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--hair-soft)}
+.sh-foot .grow{flex:1}
+.sh-foot .btn,.sh-step .btn{height:30px}
+.sh-foot .btn:not(.primary),.sh-step .btn:not(.primary){background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 .5px 1px rgba(0,0,0,.06)}
+.sh-step{margin-bottom:20px}
+.sh-step h3{margin:0 0 4px;font-size:13px;font-weight:650}
+.sh-step p{margin:0 0 10px;color:var(--ink-2)}
+.sh-step textarea{overflow:auto;height:132px}
+.sh-step details{margin-top:10px;color:var(--muted);font-size:12px}
+.sh-step summary{cursor:pointer;width:max-content}
+.sh-step details textarea{margin-top:8px;font-size:12px}
+.sh-note{margin:0;font-size:12px;color:var(--muted)}
+.sh-step .sh-err{margin:10px 0 0;font-weight:500;color:var(--danger)}
+.sh-step .sh-err:empty{display:none}
+.dest{border:0;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.dest legend{padding:0;margin-bottom:8px;font-weight:650}
+.dest label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.dest input{margin:3px 0 0;accent-color:var(--accent);flex:none}
+.dest b,.rv-text b{font-weight:600}
+.dest small,.rv-text small{display:block;font-size:12px;color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent-fill);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.rv-sec{margin:16px 0 4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.rv-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--hair-soft);cursor:pointer}
+.rv-item .chk{margin:1px 0 0}
+.rv-item:has(.chk:not(:checked)) .rv-text{opacity:.5}
+.rv-text{min-width:0;overflow-wrap:anywhere}
+.rv-text ul{margin:3px 0 0;padding-left:16px;font-size:12px;color:var(--ink-2)}
+.rv-warn{margin:0 0 14px;color:var(--warn-text)}
+.wl{padding:28px 28px 24px;text-align:center;line-height:1.5}
+.wl .logo{width:52px;height:52px;border-radius:12px;box-shadow:none}
+.wl h2{margin:12px 0 6px;font-size:20px;font-weight:650;letter-spacing:-.02em}
+.wl p{margin:0 0 20px;color:var(--ink-2)}
+.wl .btn{width:100%;height:36px;justify-content:center;font-size:13px}
+.wl .btn+.btn{margin-top:8px;box-shadow:inset 0 0 0 1px var(--hair)}
+
 /* ---------- reduced motion: no movement, keep gentle fades ---------- */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition-property:opacity!important;animation-name:none!important}
@@ -493,7 +538,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
       <button class="btn icon" data-act="zoomin" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
       <span class="tsep"></span>
       <button class="btn icon" data-act="sound" id="soundBtn" title="Sounds on/off" aria-label="Sounds on or off"></button>
-      <button class="btn icon" data-act="more" id="moreBtn" title="More: backup, restore, reset" aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+      <button class="btn icon" data-act="more" id="moreBtn" title="More: import, backup, restore, reset" aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
     </div>
     <button class="btn primary" data-act="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Export PDF</button>
     <div class="popover glass" id="tplPop">
@@ -501,6 +546,8 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
       <div id="tplList"></div>
     </div>
     <div class="popover glass" id="morePop">
+      <button class="pop-item" data-act="import">Import CV…</button>
+      <div class="pop-sep"></div>
       <div class="pop-title">Data</div>
       <button class="pop-item" data-act="backup">Download backup (.json)</button>
       <button class="pop-item" data-act="restore">Restore from backup…</button>
@@ -528,6 +575,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
 </div>
 <div class="remove-zone" id="removeZone"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>Release to remove from CV</div></div>
 <div class="toast" id="toast"></div>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
 
 <script>
 /* ================= constants ================= */
@@ -849,7 +897,7 @@ function libCard(id){
   return `<div class="lib-card${p?' placed':''}${ed}" data-drag="item:${id}" data-click="item:${id}" data-libitem="${id}"><div class="lc-text"><div class="lc-title">${md(title)}</div>${meta?`<div class="lc-meta">${md(meta)}</div>`:''}</div><button class="lc-badge" data-act="toggle" data-id="${id}" title="${p?'On the CV · click to remove':'Add to the CV'}" aria-label="${p?'On the CV, remove':'Add to the CV'}">${p?ICON_CHECK:'Add'}</button></div>`;
 }
 function renderLibrary(){
-  let h='', total=0, placed=0;
+  let h = isSample() ? '<button class="lib-new lib-import" data-act="import">Import my CV</button>' : '', total=0, placed=0;
   for (const s of state.sections){
     const ids = state.libOrder[s.id]||[]; const pc = ids.filter(isPlaced).length; total+=ids.length; placed+=pc;
     h += `<div class="lib-sec${ui.collapsed[s.id]?' collapsed':''}${cvSec(s.id)?' on-cv':''}" style="--c:${s.color}" data-libsec="${s.id}">
@@ -1301,6 +1349,228 @@ editor.addEventListener('input', ev=>{
   live();
 });
 
+/* ================= import a CV through the user's own AI =================
+   Blokk never contacts an AI. It gives the user a prompt to copy, then reads the answer they paste back.
+   That answer is untrusted: only the fields listed here are read, all as plain text, ids are always our own,
+   links must be web, email or phone, and everything is escaped by esc()/md() when shown. */
+const IMPORT_PROMPT = `Convert my CV into JSON so I can import it into a CV builder. My CV is attached, or pasted below this message.
+
+Rules:
+- Copy my wording exactly. Do not invent, improve, correct, shorten or translate anything.
+- Do not leave anything out. Include every section, entry and bullet point, in the same order as my CV.
+- If something is not in my CV, leave that field empty: "" or []. Never guess.
+- Return only the JSON. No explanation before or after it.
+
+Use exactly this format:
+{
+  "name": "",
+  "location": "",
+  "contacts": [{ "text": "", "link": "" }],
+  "sections": [
+    { "title": "", "type": "entries", "entries": [
+      { "title": "", "note": "", "subtitle": "", "location": "", "dates": "", "link": "", "tools": "", "details": "", "bullets": [""] }
+    ] },
+    { "title": "", "type": "skills", "entries": [{ "group": "", "items": "" }] },
+    { "title": "", "type": "text", "entries": [{ "text": "" }] }
+  ]
+}
+
+How to fill it in:
+- "contacts": one for each email, phone number, website or profile. "text" is what my CV shows and "link" is the full address, if there is one.
+- Section "title": the heading used in my CV.
+- Section "type": "entries" for jobs, education, projects, volunteering, awards and similar. "skills" for lists such as skills, languages or interests. "text" for a paragraph such as a profile.
+- "title" of an entry: its main line, such as the job title, school or project name. "subtitle": the line that goes with it, such as the company or degree.
+- "note": a grade or short remark shown next to the title. "tools": technologies listed for that entry. "details": an extra line such as relevant courses.
+- "bullets": one item per bullet point. If an entry has a paragraph instead, use the whole paragraph as one bullet.
+- "group": the label of a skills list, such as Languages. "items": the list itself, separated by commas.
+- If something fits none of these fields, put it in a "text" section so nothing is lost.`;
+
+// Tidy the slips AI answers and copy-paste make, leaving the text itself alone. Returns the JSON that starts at `from`, or null if it never closes.
+function sliceJSON(src, from){
+  let out='', depth=0, str=false;
+  for (let i=from; i<src.length; i++){
+    const c = src[i];
+    if (str){
+      if (c==='\\'){ out += c+(src[++i]??''); continue; }
+      if (c<' '){ out += c==='\t'?'\\t':c==='\r'?'':'\\n'; continue; }  // raw line break inside a value
+      if (c==='"') str = false;
+      out += c; continue;
+    }
+    if (c===',' && /^\s*[}\]]/.test(src.slice(i+1,i+200))) continue;      // trailing comma
+    out += c==='\u00a0' ? ' ' : c;
+    if (c==='"') str = true;
+    else if (c==='{'||c==='['){ if (++depth>40) return null; }  // a CV needs about 6 levels
+    else if ((c==='}'||c===']') && !--depth) return {text:out, end:i+1};
+  }
+  return null;
+}
+// Find the CV in a pasted answer. Returns {cv} or {error}.
+function readAnswer(raw){
+  if (!raw.trim()) return {error:'Paste your AI’s answer into the box first.'};
+  if (raw.length>300000) return {error:'That is too long to be one CV. Paste only the AI’s answer.'};
+  let error = 'There is no CV data in that text. Copy the AI’s whole answer, from the first { to the last }, and paste it again.';
+  const versions = /[“”]/.test(raw) ? [raw, raw.replace(/[“”]/g,'"')] : [raw];  // some apps turn " into curly quotes
+  for (const src of versions){
+    for (let i=src.search(/[{[]/), tries=0; i>=0 && i<src.length && tries<60; tries++){
+      const cut = sliceJSON(src,i);
+      let data; try{ data = cut && JSON.parse(cut.text); }catch(e){}
+      if (data){
+        const cv = cleanCV(Array.isArray(data) ? {sections:data} : data);
+        if (cv) return {cv};
+      } else if (/["“]sections["”]/.test(cut ? cut.text : src.slice(i))){
+        // This is the CV but it is damaged. Stop, rather than quietly importing part of it.
+        error = cut ? 'The AI’s answer has a mistake in it, so Blokk can’t read it. Ask your AI: “That JSON is not valid. Please fix it and send all of it again.” Then paste the new answer.'
+                    : 'The AI’s answer looks cut off before the end. Ask your AI to send the complete JSON again, then paste all of it.';
+        break;
+      }
+      const next = src.slice(data ? cut.end : i+1).search(/[{[]/);
+      i = next<0 ? -1 : (data ? cut.end : i+1)+next;
+    }
+  }
+  return {error};
+}
+// Only plain web, email and phone links. "javascript:" and anything else is dropped.
+function safeLink(v){
+  const u = plain(v); if (!u || /\s/.test(u)) return '';
+  if (/^(https?:\/\/|mailto:|tel:)./i.test(u)) return u;
+  if (/^[^@:/]+@[\w-]+(\.[\w-]+)+$/.test(u)) return 'mailto:'+u;
+  return /^[\w-]+(\.[\w-]+)+(:\d+)?([/?#].*)?$/.test(u) ? 'https://'+u : '';
+}
+const plain = v=>(typeof v==='string'||typeof v==='number') ? String(v).replace(/[\u0000-\u001f\u007f\u200b\u2028\u2029\ufeff]+/g,' ').replace(/ {2,}/g,' ').trim() : '';
+const hasContent = v=>Array.isArray(v) ? v.some(hasContent) : v && typeof v==='object' ? Object.values(v).some(hasContent) : v===true || !!plain(v);
+// Turn parsed JSON into clean Blokk content, or null when there is none. Anything not understood is named in `skipped`, so it is never lost silently.
+function cleanCV(d){
+  const skipped = new Set(), arr = v=>Array.isArray(v)?v:hasContent(v)?[v]:[];
+  const extra = (o,known)=>{ for (const k of Object.keys(o)) if (!known.includes(k) && hasContent(o[k])) skipped.add(plain(k)||'unnamed field'); };
+  const link = v=>{ const u = safeLink(v); if (!u && hasContent(v)) skipped.add('a link that was not a web address'); return u; };
+  const list = v=>Array.isArray(v) ? v.map(plain).filter(Boolean).join(', ') : plain(v);
+  if (!d || typeof d!=='object') return null;
+  const contacts = arr(d.contacts).map(c=>{
+    if (typeof c!=='object') c = {text:c};
+    extra(c,['text','link']);
+    const u = link(c.link), t = plain(c.text)||u.replace(/^(https?:\/\/|mailto:|tel:)/i,'');
+    return {t, u: u || (/@/.test(t) ? safeLink(t) : '')};
+  }).filter(c=>c.t);
+  const sections = [];
+  for (const sec of arr(d.sections)){
+    if (!sec || typeof sec!=='object'){ if (hasContent(sec)) skipped.add('text outside a section'); continue; }
+    extra(sec,['title','type','entries']);
+    const raw = arr(sec.entries), first = raw.find(e=>e && typeof e==='object') || {};
+    const kind = ['entries','skills','text'].includes(sec.type) ? sec.type : ('group' in first||'items' in first) ? 'skills' : ('text' in first && !('title' in first)) ? 'text' : 'entries';
+    const items = raw.map(e=>{
+      if (typeof e!=='object') e = kind==='entries' ? {title:e} : kind==='skills' ? {items:e} : {text:e};
+      if (!e) return null;
+      if (kind==='skills'){ extra(e,['group','items']); return {title:plain(e.group), text:list(e.items)}; }
+      if (kind==='text'){ extra(e,['text']); return {text:plain(e.text)}; }
+      extra(e,['title','note','subtitle','location','dates','link','tools','details','bullets']);
+      const det = list(e.details), m = det.match(/^([^:]{1,40}:)\s+(.+)$/);
+      return {title:plain(e.title), note:plain(e.note), subtitle:plain(e.subtitle), place:plain(e.location), date:plain(e.dates), link:link(e.link), tech:list(e.tools),
+        detailLabel:m?m[1]:'', detail:m?m[2]:det,
+        bullets:(typeof e.bullets==='string' ? e.bullets.split('\n') : arr(e.bullets)).map(b=>{ const t = plain(b); if (!t && hasContent(b)) skipped.add('a bullet that was not text'); return t; }).filter(Boolean)};
+    }).filter(e=>e && hasContent(e));
+    if (items.length) sections.push({title:plain(sec.title)||'Untitled section', kind, items});
+  }
+  const header = {name:plain(d.name), location:plain(d.location), contacts};
+  if (!sections.length && !(header.name && contacts.length)) return null;
+  extra(d,['name','location','contacts','sections']);
+  return {header: hasContent(header)?header:null, sections, skipped:[...skipped]};
+}
+
+// True while the library still holds exactly the starter content, so nothing of the user's can be lost.
+function isSample(){
+  const bare = s=>JSON.stringify([s.header, s.sections.map(x=>x.title), Object.values(s.items).map(({bullets,...i})=>[i,(bullets||[]).map(b=>b.t)])]);
+  return bare(state)===bare(SAMPLE);
+}
+const SAMPLE = defaults();
+
+const sheet = $('#sheet');
+let imp = null; // what is being imported: {raw, cv, dest}
+function openSheet(html, cls=''){
+  sheet.className = cls; sheet.innerHTML = html;
+  if (!sheet.open) sheet.showModal();
+}
+const sheetHead = t=>`<div class="sh-head"><h2 id="sheetTitle">${t}</h2><button class="mini" data-act="sheet-close" title="Close (Esc)" aria-label="Close">${ICON_X}</button></div>`;
+function showImport(){
+  imp ||= {raw:''};
+  openSheet(sheetHead('Import your CV') + `<div class="sh-body">
+    <div class="sh-step"><h3>1. Ask your AI to read your CV</h3><p>Copy this prompt into ChatGPT, Claude or another AI, and attach your CV or paste its text.</p>
+      <button class="btn primary" data-act="imp-copy" id="impCopy">Copy prompt</button>
+      <details id="impPromptBox"><summary>See the prompt</summary><textarea id="impPrompt" readonly aria-label="Prompt">${esc(IMPORT_PROMPT)}</textarea></details></div>
+    <div class="sh-step"><h3><label for="impRaw">2. Paste the AI’s answer here</label></h3><textarea id="impRaw" spellcheck="false" placeholder="{ &quot;name&quot;: …">${esc(imp.raw)}</textarea><p class="sh-err" id="impErr" role="alert"></p></div>
+    <p class="sh-note">Your CV goes to whichever AI you use. Blokk doesn’t receive it. Check the result, because AI can make mistakes.</p>
+  </div><div class="sh-foot"><span class="grow"></span><button class="btn" data-act="sheet-close">Cancel</button><button class="btn primary" data-act="imp-read">Review</button></div>`);
+}
+function showReview(){
+  const {cv} = imp, h = cv.header, sample = isSample();
+  imp.dest ||= sample ? 'new' : 'add';
+  const row = (key,on,html)=>`<label class="rv-item"><input type="checkbox" class="chk" data-pick="${key}"${on?' checked':''}><span class="rv-text">${html}</span></label>`;
+  const small = a=>{ const t = a.filter(Boolean).map(md).join(' · '); return t?`<small>${t}</small>`:''; };
+  const itemRow = (it,kind)=>kind==='text' ? md(it.text) : kind==='skills' ? `${it.title?`<b>${md(it.title)}</b>`:''}<small>${md(it.text)}</small>`
+    : `<b>${md([it.title,it.note].filter(Boolean).join(', ')||'Untitled')}</b>${small([it.subtitle,it.place,it.date])}${small([it.tech])}${small([it.detail&&[it.detailLabel,it.detail].filter(Boolean).join(' ')])}${small([it.link])}${it.bullets.length?`<ul>${it.bullets.map(b=>`<li>${md(b)}</li>`).join('')}</ul>`:''}`;
+  openSheet(sheetHead('Check what was found') + `<div class="sh-body">
+    <fieldset class="dest"><legend>Where should it go?</legend>
+      <label><input type="radio" name="dest" value="new"${imp.dest==='new'?' checked':''}><span><b>A new blank CV</b><small>${sample?'Replaces the sample.':'Replaces everything you have in Blokk now. <button class="linkbtn" data-act="backup">Download a backup</button> first if you want to keep it.'}</small></span></label>
+      <label><input type="radio" name="dest" value="add"${imp.dest==='add'?' checked':''}><span><b>My current library</b><small>Adds the blocks to your library. Your CV page stays as it is until you add them to it.</small></span></label></fieldset>
+    ${cv.skipped.length?`<p class="rv-warn">Blokk couldn’t use some of the answer: ${cv.skipped.slice(0,8).map(k=>esc(k.slice(0,60))).join(', ')}${cv.skipped.length>8?' and more':''}. Check your CV for anything missing.</p>`:''}
+    <p class="sh-note">Compare this with your own CV. AI can miss or change things. Untick anything you don’t want.</p>
+    ${h?`<div class="rv-sec">Name and contact</div>${row('h',imp.dest==='new',`<b>${md(h.name||'No name found')}</b>${small([h.location])}${small(h.contacts.map(c=>c.t))}<small id="rvHeadNote"></small>`)}`:''}
+    ${cv.sections.map((s,i)=>`<div class="rv-sec">${esc(s.title)}</div>${s.items.map((it,j)=>row(i+'.'+j,true,itemRow(it,s.kind))).join('')}`).join('')}
+  </div><div class="sh-foot"><button class="btn" data-act="imp-back">Back</button><span class="grow"></span><button class="btn primary" data-act="imp-add" id="impAdd"></button></div>`);
+  syncReview();
+}
+function syncReview(){
+  const n = sheet.querySelectorAll('[data-pick]:checked').length, b = $('#impAdd');
+  b.disabled = !n; b.textContent = n ? `Import ${n} item${n>1?'s':''}` : 'Nothing ticked';
+  const note = $('#rvHeadNote'); if (note) note.textContent = imp.dest==='add' ? 'Ticking this replaces your current name and contact details.' : '';
+}
+sheet.addEventListener('change', e=>{
+  if (e.target.name==='dest'){ imp.dest = e.target.value; const h = sheet.querySelector('[data-pick="h"]'); if (h) h.checked = imp.dest==='new'; }
+  if (sheet.querySelector('#impAdd')) syncReview();
+});
+sheet.addEventListener('input', e=>{ if (e.target.id==='impRaw') imp.raw = e.target.value; });
+function finishImport(){
+  const picked = new Set([...sheet.querySelectorAll('[data-pick]:checked')].map(c=>c.dataset.pick)), fresh = imp.dest==='new';
+  if (fresh && !isSample() && !confirm('Replace everything in Blokk with this imported CV? Your current blocks and version tabs will be cleared. You can undo this until you close or reload Blokk.')) return;
+  pushHistory();
+  if (fresh){
+    const template = tplId();
+    state.header = {name:'YOUR NAME',location:'',contacts:[]};
+    state.sections = []; state.items = {}; state.libOrder = {}; state.cv = [];
+    state.tabs = [{id:uid(), name:'Main', cv:state.cv, template}]; state.activeTab = state.tabs[0].id;
+  }
+  if (picked.has('h')) state.header = imp.cv.header;
+  imp.cv.sections.forEach((s,i)=>{
+    const items = s.items.filter((_,j)=>picked.has(i+'.'+j)); if (!items.length) return;
+    let sec = !fresh && state.sections.find(x=>x.kind===s.kind && x.title.trim().toLowerCase()===s.title.toLowerCase());
+    if (!sec){
+      sec = {id:'s-'+uid(), title:s.title, kind:s.kind, color:PALETTE[state.sections.length % PALETTE.length], hideHeading:false};
+      state.sections.push(sec);
+    }
+    const ids = items.map(({bullets,...it})=>{
+      const id = sec.id+'-'+uid();
+      state.items[id] = {id, sec:sec.id, ...it, ...(bullets?{bullets:bullets.map(t=>({id:uid(),t}))}:{})};
+      return id;
+    });
+    (state.libOrder[sec.id] ||= []).push(...ids);
+    ui.collapsed[sec.id] = false;
+    if (fresh) state.cv.push({sec:sec.id, items:ids});
+  });
+  const n = picked.size; imp = null;
+  sheet.close(); closeEditor(true); renderAll(false); sfx.snap();
+  toast(fresh ? 'Your CV is in. Click any block to edit it' : `${n} item${n>1?'s':''} added to your library`);
+}
+
+// First visit: say what this is and offer the two ways in. Shown until one is chosen.
+const WELCOMED = 'blokk.welcomed';
+function welcome(){
+  let seen; try{ seen = localStorage.getItem(WELCOMED); }catch(e){}
+  if (seen || !isSample()) return;
+  openSheet(`<div class="wl">${document.querySelector('.brand .logo').outerHTML}<h2 id="sheetTitle">Build your CV from blocks</h2>
+    <p>Blokk is a free CV builder. Drag jobs, projects and skills onto the page, and it resizes itself to fit one A4 sheet.</p>
+    <button class="btn primary" data-act="import">Import my CV</button><button class="btn" data-act="sheet-close">Start from the sample</button></div>`, 'welcome');
+}
+sheet.addEventListener('close', ()=>{ try{ localStorage.setItem(WELCOMED,'1'); }catch(e){} });
+
 /* ================= click actions ================= */
 const act = {
   rmitem: el=>removeFromCV(el.dataset.id),
@@ -1391,6 +1661,22 @@ const act = {
     setTimeout(()=>URL.revokeObjectURL(a.href),1000); closePops();
   },
   restore: ()=>{ $('#restoreFile').click(); closePops(); },
+  import: ()=>{ closePops(); imp = null; showImport(); },
+  'sheet-close': ()=>sheet.close(),
+  'imp-copy': async el=>{
+    let ok = false;
+    try{ await navigator.clipboard.writeText(IMPORT_PROMPT); ok = true; }
+    catch(e){ const box = $('#impPromptBox'), was = box.open; box.open = true; $('#impPrompt').select(); ok = document.execCommand('copy'); if (ok) box.open = was; }
+    el.innerHTML = ok ? ICON_CHECK+'Copied' : 'Press ⌘C or Ctrl+C to copy'; if (ok) sfx.click();
+    setTimeout(()=>{ if (el.isConnected) el.textContent = 'Copy prompt'; }, 2500);
+  },
+  'imp-read': ()=>{
+    const {cv,error} = readAnswer(imp.raw = $('#impRaw').value);
+    if (error){ $('#impErr').textContent = error; $('#impRaw').focus(); return; }
+    imp.cv = cv; showReview();
+  },
+  'imp-back': ()=>showImport(),
+  'imp-add': finishImport,
   blank: ()=>{
     if (!confirm('Start a blank CV? Every block in your library will be cleared, and you will have a single empty layout. You can undo this.')) return;
     pushHistory();
@@ -1422,6 +1708,7 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('dblclick', e=>{ const t = e.target.closest('#tabs .tab'); if (t) renameTab(t.dataset.id); });
 document.addEventListener('keydown', e=>{
+  if ($('#sheet').open) return; // the import dialog handles its own keys
   const typing = e.target.closest('input,textarea,select');
   const mod = e.metaKey||e.ctrlKey;
   if (mod && e.key.toLowerCase()==='p'){ e.preventDefault(); exportPDF(); return; }
@@ -1471,6 +1758,7 @@ migrateTabs();
 syncChrome(); updateUndo();
 renderAll(false);
 document.fonts?.ready.then(()=>fit());
+welcome();
 </script>
 </body>
 </html>

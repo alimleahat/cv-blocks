@@ -17,4 +17,5 @@ Blokk (formerly CV Blocks): public, open-source drag-and-drop CV builder. Electr
 - Do not change the storage key, the data folder or `appId` (com.alimleahat.cvblocks): existing users would lose their CVs or get a second app on Windows.
 - Templates: `TEMPLATES` in index.html (name, description, `padY` = top+bottom page padding in pt) plus a `.tpl-<id>` CSS block; all templates share one markup from `itemInner()`/`renderCV()`. Each version tab stores its own `template`; default `classic`.
 - Motion: transform/opacity only, 100-250ms ease-out, none on keyboard actions, `prefers-reduced-motion` fallback. Sounds: Web Audio, light and under 150ms, mute stored in `blokk.sound`. Visual system: DESIGN.md.
-- No tests exist. Check UI changes in a browser or the running app; check each template still exports a one-page PDF.
+- Import CV: Blokk never calls an AI. `IMPORT_PROMPT` is copied by the user, and `readAnswer()`/`cleanCV()` read what they paste back. Treat that text as untrusted: whitelist fields, our own ids, `safeLink()` for links, `esc()`/`md()` when shown. Changing the format means changing the prompt, the reader and `test/import.test.js` together.
+- `npm test` covers the import reader only. Check other UI changes in a browser or the running app; check each template still exports a one-page PDF.
