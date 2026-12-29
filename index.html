@@ -78,7 +78,8 @@ body.plat-darwin .topbar{padding-left:86px}
 .pop-sep{height:1px;background:var(--hair-soft);margin:5px 8px}
 .pop-item .x{margin-left:auto;opacity:.5;border:0;background:none;cursor:pointer;padding:2px 7px;border-radius:999px;color:inherit}
 .pop-item .x:hover{opacity:1}
-.pop-empty{color:var(--muted);padding:4px 10px 10px;font-size:12px;line-height:1.5}
+.pop-empty{color:var(--muted);padding:4px 10px 6px;font-size:12px;line-height:1.5}
+body.is-app .web-only{display:none}
 .pop-row{display:flex;gap:6px;padding:8px 2px 2px;border-top:1px solid var(--hair-soft);margin-top:6px}
 .pop-row input{flex:1}
 
@@ -453,6 +454,8 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
 .sh-foot .grow{flex:1}
 .sh-foot .btn,.sh-step .btn{height:30px}
 .sh-foot .btn:not(.primary),.sh-step .btn:not(.primary){background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 .5px 1px rgba(0,0,0,.06)}
+.sh-list{margin:0;padding-left:20px}
+.sh-list li+li{margin-top:6px}
 .sh-step{margin-bottom:20px}
 .sh-step h3{margin:0 0 4px;font-size:13px;font-weight:650}
 .sh-step p{margin:0 0 10px;color:var(--ink-2)}
@@ -482,7 +485,18 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
 .wl h2{margin:12px 0 6px;font-size:20px;font-weight:650;letter-spacing:-.02em}
 .wl p{margin:0 0 20px;color:var(--ink-2)}
 .wl .btn{width:100%;height:36px;justify-content:center;font-size:13px}
+.wl .wl-note{margin:16px 0 0;font-size:12px;color:var(--muted)}
 .wl .btn+.btn{margin-top:8px;box-shadow:inset 0 0 0 1px var(--hair)}
+
+/* ---------- narrow screens: the builder needs room, so say so instead of looking broken ---------- */
+#small{display:none}
+@media screen and (max-width:859px){
+  #app,#sheet{display:none!important}
+  #small{display:grid;place-content:center;justify-items:center;height:100%;padding:24px;text-align:center;line-height:1.5}
+  #small .logo{width:56px;height:56px;border-radius:13px}
+  #small h1{margin:16px 0 6px;font-size:22px;font-weight:650;letter-spacing:-.02em}
+  #small p{margin:0;max-width:300px;font-size:15px;color:var(--ink-2)}
+}
 
 /* ---------- reduced motion: no movement, keep gentle fades ---------- */
 @media (prefers-reduced-motion: reduce){
@@ -494,12 +508,15 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
 }
 
 /* ---------- print = the PDF ---------- */
+/* Safari only: its PDFs split kerned words apart ("Te c h n i c a l") for software that reads CVs. */
+@supports (font:-apple-system-body){#page.cv{font-kerning:none}}
+
 @media print{
   @page{size:A4;margin:0}
   html,body{background:#fff!important;height:auto!important;overflow:visible!important}
   body *{visibility:hidden}
   #page,#page *{visibility:visible}
-  .topbar,#library,#editor,.fit-pill,.remove-zone,.toast,.popover{display:none!important}
+  .topbar,#library,#editor,.fit-pill,.remove-zone,.toast,.popover,#small,#sheet{display:none!important}
   #app{display:block;height:auto}
   #main{overflow:visible}
   #stage{position:static;overflow:visible;padding:0!important}
@@ -551,6 +568,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
       <div class="pop-title">Data</div>
       <button class="pop-item" data-act="backup">Download backup (.json)</button>
       <button class="pop-item" data-act="restore">Restore from backup…</button>
+      <div class="pop-empty web-only">Your CV is saved only in this browser, on this computer. Clearing browser data deletes it, and Safari can too if you don’t visit for a while. Download a backup to keep it safe.</div>
       <div class="pop-sep"></div>
       <button class="pop-item" data-act="blank">Start a blank CV</button>
       <button class="pop-item" data-act="reset">Reset to starter template</button>
@@ -575,6 +593,7 @@ input:focus,textarea:focus,select:focus{box-shadow:0 0 0 1px var(--accent),0 0 0
 </div>
 <div class="remove-zone" id="removeZone"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>Release to remove from CV</div></div>
 <div class="toast" id="toast"></div>
+<div id="small"><h1>Best on a computer</h1><p>Blokk is a free CV builder. You drag blocks around a full A4 page, so it needs a bigger screen. Open this link on a laptop or desktop.</p></div>
 <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
 
 <script>
@@ -694,6 +713,8 @@ const uid = ()=>Math.random().toString(36).slice(2,9);
 const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+// Never let a link run code or open a local file, whether it was typed, imported or came from a backup.
+const href = u=>/^(javascript|vbscript|data|blob|file):/i.test(String(u??'').replace(/[\u0000-\u0020]/g,'')) ? '' : esc(u);
 const secById = id=>state.sections.find(s=>s.id===id);
 const cvSec = id=>state.cv.find(s=>s.sec===id);
 const isPlaced = id=>state.cv.some(s=>s.items.includes(id));
@@ -765,7 +786,7 @@ function itemInner(it, kind){
   if (kind==='skills') return `<div class="sk-line"><span class="sk-title">${md(it.title)}</span>${it.title&&it.text?'<span class="sk-colon">: </span>':''}<span class="sk-text">${md(it.text)}</span></div>`;
   if (kind==='text') return `<p class="t-para">${md(it.text)}</p>`;
   const titleIn = md(it.title)+(it.link?LINK_SVG:'');
-  const title = it.title ? (it.link ? `<a class="e-title" href="${esc(it.link)}" target="_blank">${titleIn}</a>` : `<span class="e-title">${titleIn}</span>`) : '';
+  const title = it.title ? (it.link ? `<a class="e-title" href="${href(it.link)}" target="_blank">${titleIn}</a>` : `<span class="e-title">${titleIn}</span>`) : '';
   const note = it.note ? `<span class="e-note"><span class="dash"></span>${md(it.note)}</span>` : '';
   // Templates choose where tech goes: next to the title (Classic, project style) or on its own line.
   const inlineTech = it.tech && !it.subtitle;
@@ -791,7 +812,7 @@ function sectionHTML(sid, ids){
 }
 function renderCV(){
   const h = state.header;
-  const contacts = h.contacts.filter(c=>c.t).map(c=>c.u?`<a href="${esc(c.u)}">${esc(c.t)}</a>`:esc(c.t)).join('<span class="sep"></span>');
+  const contacts = h.contacts.filter(c=>c.t).map(c=>c.u?`<a href="${href(c.u)}">${esc(c.t)}</a>`:esc(c.t)).join('<span class="sep"></span>');
   const sp = (h.name||'').trim().indexOf(' ');
   const name = sp>0 ? `<span class="n1">${md(h.name.trim().slice(0,sp))}</span> <span class="n2">${md(h.name.trim().slice(sp+1))}</span>` : md(h.name);
   inner.innerHTML = `<div class="cv-header${ui.editing&&ui.editing.kind==='header'?' editing':''}" data-key="header" data-click="header:">`
@@ -1567,7 +1588,8 @@ function welcome(){
   if (seen || !isSample()) return;
   openSheet(`<div class="wl">${document.querySelector('.brand .logo').outerHTML}<h2 id="sheetTitle">Build your CV from blocks</h2>
     <p>Blokk is a free CV builder. Drag jobs, projects and skills onto the page, and it resizes itself to fit one A4 sheet.</p>
-    <button class="btn primary" data-act="import">Import my CV</button><button class="btn" data-act="sheet-close">Start from the sample</button></div>`, 'welcome');
+    <button class="btn primary" data-act="import">Import my CV</button><button class="btn" data-act="sheet-close">Start from the sample</button>
+    <p class="wl-note web-only">No account needed. Your CV is saved only in this browser, and clearing browser data deletes it. To keep a copy, open the ⋯ menu and choose Download backup.</p></div>`, 'welcome');
 }
 sheet.addEventListener('close', ()=>{ try{ localStorage.setItem(WELCOMED,'1'); }catch(e){} });
 
@@ -1663,6 +1685,7 @@ const act = {
   restore: ()=>{ $('#restoreFile').click(); closePops(); },
   import: ()=>{ closePops(); imp = null; showImport(); },
   'sheet-close': ()=>sheet.close(),
+  print: ()=>window.print(),
   'imp-copy': async el=>{
     let ok = false;
     try{ await navigator.clipboard.writeText(IMPORT_PROMPT); ok = true; }
@@ -1717,10 +1740,19 @@ document.addEventListener('keydown', e=>{
   if (e.key==='Escape'){ if(drag) endDrag(true); else if($('.popover.open')) closePops(true); else if(ui.editing) closeEditor(true); }
   if (e.key==='Enter' && e.target.id==='ns-title') act['sec-create']();
 });
+// A backup file may come from someone else, so check its shape first. Ids, kinds and colours go into the page unescaped.
+function validBackup(s){
+  const id = v=>typeof v==='string' && /^[\w-]{1,80}$/.test(v) && !(v in {}), obj = v=>v && typeof v==='object' && !Array.isArray(v);
+  return obj(s) && obj(s.header) && Array.isArray(s.header.contacts) && s.header.contacts.every(obj) && obj(s.libOrder)
+    && Array.isArray(s.sections) && s.sections.every(x=>obj(x) && id(x.id) && ['entries','skills','text'].includes(x.kind) && (x.color==null || /^#[0-9a-f]{3,8}$/i.test(x.color)))
+    && obj(s.items) && Object.entries(s.items).every(([k,it])=>id(k) && obj(it) && it.id===k && id(it.sec) && (it.bullets==null || Array.isArray(it.bullets) && it.bullets.every(obj)))
+    && (s.tabs==null || Array.isArray(s.tabs) && s.tabs.every(t=>obj(t) && id(t.id) && Array.isArray(t.cv)));
+}
 $('#restoreFile').addEventListener('change', async ev=>{
   const f = ev.target.files[0]; if(!f) return;
-  try{ const s = JSON.parse(await f.text()); if(!s.sections||!s.items) throw 0; pushHistory(); state = s; state.settings ||= {autofit:true,sound:true,zoom:1}; migrateTabs(); closeEditor(); syncChrome(); renderAll(true); toast('Backup restored'); }
-  catch(_){ toast('That file is not a Blokk backup'); }
+  const before = state;
+  try{ const s = JSON.parse(await f.text()); if(!validBackup(s)) throw 0; pushHistory(); state = s; state.settings ||= {autofit:true,sound:true,zoom:1}; migrateTabs(); closeEditor(); syncChrome(); renderAll(true); toast('Backup restored'); }
+  catch(_){ if (state!==before){ state = before; hist.past.pop(); updateUndo(); renderAll(false); } toast('That file is not a Blokk backup'); }
   ev.target.value='';
 });
 
@@ -1739,19 +1771,34 @@ function syncChrome(){
 }
 let toastT;
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+const SAFARI = CSS.supports('font','-apple-system-body');
 async function exportPDF(){
   closePops();
   const name = (state.header.name||'CV').replace(/\*\*/g,'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
-  document.title = name;
+  const tabTitle = document.title; document.title = name; // browsers use the title as the PDF's file name
+  const restoreTitle = ()=>{ document.title = tabTitle; };
   if (window.cvApp){
     try{ const out = await window.cvApp.exportPDF(name); if(out){ toast('PDF saved'); sfx.exported(); } }
     catch(e){ toast('Could not save the PDF'); }
+    restoreTitle(); return;
+  }
+  if (SAFARI){ // Safari keeps its own paper size, and US Letter pushes a full A4 page onto a second sheet
+    openSheet(sheetHead('Save your PDF in Safari') + `<div class="sh-body"><ol class="sh-list">
+      <li>Set <b>Paper Size</b> to <b>A4</b>.</li><li>Turn off <b>Print headers and footers</b> if it’s on.</li><li>Open the <b>PDF</b> menu and choose <b>Save as PDF</b>.</li></ol></div>
+      <div class="sh-foot"><span class="grow"></span><button class="btn primary" data-act="print">Open print window</button></div>`, 'welcome');
+    sheet.addEventListener('close', restoreTitle, {once:true});
     return;
   }
+  addEventListener('afterprint', restoreTitle, {once:true});
   toast('Choose “Save as PDF” in the print dialog');
   setTimeout(()=>window.print(), 250);
 }
 
+document.querySelector('#small').prepend(document.querySelector('.brand .logo').cloneNode(true));
+if (!/Mac|iPhone|iPad/.test(navigator.platform)){ // show Windows keys
+  document.querySelectorAll('.lib-tip kbd').forEach(k=>k.textContent = k.textContent.replace('⌘','Ctrl+'));
+  $('#undoBtn').title = 'Undo (Ctrl+Z)'; $('#redoBtn').title = 'Redo (Ctrl+Y)';
+}
 if (window.cvApp) document.body.classList.add('is-app','plat-'+window.cvApp.platform);
 new ResizeObserver(()=>sizeWrap()).observe(stage);
 migrateTabs();

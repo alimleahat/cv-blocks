@@ -63,3 +63,14 @@ test('hostile: ids and prototype keys from the paste are ignored', () => {
   assert.equal({}.polluted, undefined); assert.ok(!('id' in cv.sections[0]) && !('id' in cv.sections[0].items[0])); assert.equal(cv.sections[0].kind, 'entries');
 });
 test('the prompt carries the rules', () => { for (const p of [/exactly/, /Do not invent, improve/, /leave anything out/, /empty/, /only the JSON/]) assert.match(IMPORT_PROMPT, p); });
+
+// Restore from backup: a file may come from someone else, so anything that could break out of the page is refused.
+const from = html.indexOf('function validBackup');
+const validBackup = new Function(html.slice(from, html.indexOf("$('#restoreFile').addEventListener", from)) + '; return validBackup;')();
+const backup = f => { const s = { header: { name: 'Jake', contacts: [{ t: 'a', u: '' }] }, sections: [{ id: 'exp', title: 'Experience', kind: 'entries', color: '#3b82f6' }], items: { a1: { id: 'a1', sec: 'exp', title: 'Dev', bullets: [{ id: 'b1', t: 'x' }] } }, libOrder: { exp: ['a1'] }, tabs: [{ id: 't1', name: 'Main', cv: [{ sec: 'exp', items: ['a1'] }] }] }; f?.(s); return s; };
+test('backup: real ones are accepted, with or without tabs', () => { assert.ok(validBackup(backup())); assert.ok(validBackup(backup(s => { delete s.tabs; s.versions = {}; }))); });
+test('backup: unsafe or broken ones are refused', () => {
+  const Q = '"><img src=x onerror=alert(1)>';
+  for (const f of [s => { s.sections[0].id = Q; }, s => { s.sections[0].color = Q; }, s => { s.sections[0].kind = Q; }, s => { s.items[Q] = { ...s.items.a1, id: Q }; }, s => { s.items.a1.id = 'other'; }, s => { s.items.a1.bullets = [null]; }, s => { s.tabs[0].id = Q; }, s => { delete s.header; }, s => { s.sections[0].id = 'constructor'; }]) assert.ok(!validBackup(backup(f)), f.toString());
+  for (const s of [null, [], 'x', {}]) assert.ok(!validBackup(s));
+});
